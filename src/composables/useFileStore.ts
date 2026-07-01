@@ -21,18 +21,24 @@ export function useFileStore() {
     state.error = null
 
     try {
+      console.log('[useFileStore] Loading PDF:', file.name)
       const buffer = await file.arrayBuffer()
 
       const pdfDoc = await loadDoc(buffer)
+      console.log('[useFileStore] pdf-lib loaded, pages:', pdfDoc.getPageCount())
       pdfStore.setPdfDoc(pdfDoc)
       pdfStore.setPdfBuffer(buffer)
       pdfStore.setFileName(file.name)
 
+      console.log('[useFileStore] Loading pdfjs-dist document...')
       const pdfJsDoc = await loadDocument(buffer)
+      console.log('[useFileStore] pdfjs-dist loaded, setting pdfJsDoc')
       pdfStore.setPdfJsDoc(pdfJsDoc)
+      console.log('[useFileStore] pdfJsDoc set, load complete')
 
       editorStore.reset()
     } catch (e) {
+      console.error('[useFileStore] Load error:', e)
       state.error = e instanceof Error ? e.message : '无法加载 PDF 文件'
       canvasStore.setRenderError(state.error)
     } finally {

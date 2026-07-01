@@ -10,6 +10,7 @@ const canvasStore = useCanvasStore()
 async function doRender() {
   const doc = pdfStore.state.pdfJsDoc
   const canvas = canvasStore.canvasRef.value
+  console.log('[PdfCanvas] doRender called, doc:', !!doc, 'canvas:', !!canvas)
   if (!doc || !canvas) return
 
   canvasStore.setRendering(true)
@@ -18,7 +19,9 @@ async function doRender() {
   try {
     await renderPage(doc, pdfStore.state.currentPage, canvas, 1.5)
     canvasStore.setCanvasSize(canvas.width, canvas.height)
+    console.log('[PdfCanvas] renderPage done, canvas size:', canvas.width, 'x', canvas.height)
   } catch (e) {
+    console.error('[PdfCanvas] renderPage error:', e)
     canvasStore.setRenderError(e instanceof Error ? e.message : '渲染失败')
   } finally {
     canvasStore.setRendering(false)

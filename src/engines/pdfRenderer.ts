@@ -26,16 +26,25 @@ export async function renderPage(
   const page: PDFPageProxy = await doc.getPage(pageNum)
   const viewport = page.getViewport({ scale })
 
+  // Set pixel buffer size
   canvas.width = viewport.width
   canvas.height = viewport.height
 
+  // Set CSS display size to match — otherwise canvas defaults to 300×150
+  canvas.style.width = viewport.width + 'px'
+  canvas.style.height = viewport.height + 'px'
+
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context not available')
+
+  console.log('[pdfRenderer] Rendering page', pageNum, 'at', viewport.width, 'x', viewport.height)
 
   await page.render({
     canvasContext: ctx,
     viewport,
   }).promise
+
+  console.log('[pdfRenderer] Page rendered successfully')
 }
 
 export async function getPageViewport(
