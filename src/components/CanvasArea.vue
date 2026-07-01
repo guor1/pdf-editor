@@ -14,12 +14,12 @@ const canvasStore = useCanvasStore()
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col items-center bg-[#e2e8f0] overflow-auto p-4 gap-3">
+  <div class="flex-1 flex flex-col items-center justify-center bg-[#e2e8f0] overflow-auto p-4 gap-3">
     <DropZone />
 
     <div
       v-if="pdfStore.state.isLoaded"
-      class="relative inline-block"
+      class="relative inline-block flex-shrink-0"
     >
       <PdfCanvas />
       <div

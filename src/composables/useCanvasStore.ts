@@ -9,8 +9,9 @@ const state = reactive<CanvasStoreState>({
   scale: 1.5,
 })
 
+const canvasRef: Ref<HTMLCanvasElement | null> = ref(null)
+
 export function useCanvasStore() {
-  const canvasRef: Ref<HTMLCanvasElement | null> = ref(null)
 
   function setCanvasSize(width: number, height: number) {
     state.canvasWidth = width

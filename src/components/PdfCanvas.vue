@@ -30,7 +30,7 @@ onMounted(() => {
 })
 
 watch(
-  () => [pdfStore.state.currentPage, pdfStore.state.pdfBuffer] as const,
+  () => [pdfStore.state.currentPage, pdfStore.state.pdfBuffer, pdfStore.state.pdfJsDoc] as const,
   () => {
     nextTick(() => doRender())
   }
