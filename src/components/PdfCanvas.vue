@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { watch, onMounted, nextTick } from 'vue'
+import { watch, onMounted, nextTick, ref } from 'vue'
 import { usePdfStore } from '@/composables/usePdfStore'
 import { useCanvasStore } from '@/composables/useCanvasStore'
 import { renderPage } from '@/engines/pdfRenderer'
 
 const pdfStore = usePdfStore()
 const canvasStore = useCanvasStore()
+const canvasEl = ref<HTMLCanvasElement | null>(null)
 
 async function doRender() {
   const doc = pdfStore.state.pdfJsDoc
-  const canvas = canvasStore.canvasRef.value
+  const canvas = canvasEl.value
   console.log('[PdfCanvas] doRender called, doc:', !!doc, 'canvas:', !!canvas)
   if (!doc || !canvas) return
 
@@ -29,6 +30,7 @@ async function doRender() {
 }
 
 onMounted(() => {
+  console.log('[PdfCanvas] onMounted, canvasEl:', !!canvasEl.value)
   nextTick(() => doRender())
 })
 
@@ -57,7 +59,7 @@ watch(
     </div>
 
     <canvas
-      ref="(el) => { canvasStore.canvasRef.value = el as HTMLCanvasElement | null }"
+      ref="canvasEl"
       class="block"
     ></canvas>
   </div>

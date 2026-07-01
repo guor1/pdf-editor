@@ -1,4 +1,4 @@
-import { reactive, readonly, ref, type Ref } from 'vue'
+import { reactive, readonly } from 'vue'
 import type { CanvasStoreState } from '@/types'
 
 const state = reactive<CanvasStoreState>({
@@ -8,8 +8,6 @@ const state = reactive<CanvasStoreState>({
   renderError: null,
   scale: 1.5,
 })
-
-const canvasRef: Ref<HTMLCanvasElement | null> = ref(null)
 
 export function useCanvasStore() {
 
@@ -41,7 +39,6 @@ export function useCanvasStore() {
 
   return {
     state: readonly(state) as CanvasStoreState,
-    canvasRef,
     setCanvasSize,
     setRendering,
     setRenderError,
