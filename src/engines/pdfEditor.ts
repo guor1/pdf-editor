@@ -171,6 +171,7 @@ export function reorderPages(doc: PDFDocument, fromIndex: number, toIndex: numbe
 // ---- Merge / Split ----
 
 export async function mergePdfs(files: File[]): Promise<PDFDocument> {
+  _embeddedFonts.clear()
   const mergedDoc = await PDFDocument.create()
 
   for (const file of files) {
@@ -188,6 +189,7 @@ export async function splitPdf(
   startPage: number,
   endPage: number
 ): Promise<PDFDocument> {
+  _embeddedFonts.clear()
   const newDoc = await PDFDocument.create()
   const pageCount = sourceDoc.getPageCount()
 
@@ -204,29 +206,28 @@ export async function splitPdf(
 
 // ---- Password ----
 
-export async function setPassword(
-  doc: PDFDocument,
+export function setPassword(
+  _doc: PDFDocument,
   userPassword?: string,
   ownerPassword?: string
-): Promise<void> {
-  doc.setTitle(doc.getTitle() ?? '')
-  ;(doc as any)._userPassword = userPassword
-  ;(doc as any)._ownerPassword = ownerPassword
+): { userPassword?: string; ownerPassword?: string } | null {
+  if (!userPassword && !ownerPassword) return null
+  return { userPassword, ownerPassword }
 }
 
 // ---- Save ----
 
-export async function saveDoc(doc: PDFDocument): Promise<Uint8Array> {
-  const userPassword = (doc as any)._userPassword as string | undefined
-  const ownerPassword = (doc as any)._ownerPassword as string | undefined
-
+export async function saveDoc(
+  doc: PDFDocument,
+  userPassword?: string,
+  ownerPassword?: string
+): Promise<Uint8Array> {
   if (userPassword || ownerPassword) {
     return doc.save({
       userPassword: userPassword || undefined,
       ownerPassword: ownerPassword || undefined,
     })
   }
-
   return doc.save()
 }
 
