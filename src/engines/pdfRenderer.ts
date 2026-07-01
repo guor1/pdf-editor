@@ -13,7 +13,7 @@ export async function loadDocument(buffer: ArrayBuffer): Promise<PDFDocumentProx
   if (currentDoc) {
     currentDoc.destroy()
   }
-  currentDoc = await pdfjsLib.getDocument({ data: buffer.slice() }).promise
+  currentDoc = await pdfjsLib.getDocument({ data: buffer.slice(0) }).promise
   return currentDoc
 }
 

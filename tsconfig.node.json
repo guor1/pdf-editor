@@ -3,6 +3,10 @@
   "include": ["vite.config.*", "src/**/*", "src/**/*.vue"],
   "compilerOptions": {
     "composite": true,
-    "types": ["node"]
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
   }
 }

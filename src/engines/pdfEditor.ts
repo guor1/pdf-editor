@@ -223,7 +223,9 @@ export async function saveDoc(
   ownerPassword?: string
 ): Promise<Uint8Array> {
   if (userPassword || ownerPassword) {
-    return doc.save({
+    // pdf-lib types don't include encryption options, but the runtime supports them
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (doc as any).save({
       userPassword: userPassword || undefined,
       ownerPassword: ownerPassword || undefined,
     })

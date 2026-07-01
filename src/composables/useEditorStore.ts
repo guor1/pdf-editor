@@ -1,5 +1,5 @@
 import { reactive, readonly } from 'vue'
-import type { EditorStoreState, EditorTool, PlacedElement } from '@/types'
+import type { EditorStoreState, EditorTool, PlacedElement, TextElement, ImageElement, WatermarkElement } from '@/types'
 
 const state = reactive<EditorStoreState>({
   activeTool: 'cursor',
@@ -19,6 +19,9 @@ export function useEditorStore() {
     state.selectedElementId = null
   }
 
+  function addElement(el: Omit<TextElement, 'id'>): PlacedElement
+  function addElement(el: Omit<ImageElement, 'id'>): PlacedElement
+  function addElement(el: Omit<WatermarkElement, 'id'>): PlacedElement
   function addElement(el: Omit<PlacedElement, 'id'>): PlacedElement {
     const newEl = { ...el, id: _genId() } as PlacedElement
     state.elements.push(newEl)
