@@ -8,6 +8,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
 ).toString()
 
 let currentDoc: PDFDocumentProxy | null = null
+let currentRenderTask: ReturnType<PDFPageProxy['render']> | null = null
 
 export async function loadDocument(buffer: ArrayBuffer): Promise<PDFDocumentProxy> {
   if (currentDoc) {
@@ -17,12 +18,23 @@ export async function loadDocument(buffer: ArrayBuffer): Promise<PDFDocumentProx
   return currentDoc
 }
 
+/** Cancel any in-progress render operation. Call before starting a new render. */
+export function cancelRender(): void {
+  if (currentRenderTask) {
+    currentRenderTask.cancel()
+    currentRenderTask = null
+  }
+}
+
 export async function renderPage(
   doc: PDFDocumentProxy,
   pageNum: number,
   canvas: HTMLCanvasElement,
   scale: number = 1.5
 ): Promise<void> {
+  // Cancel any previous render still running on this canvas
+  cancelRender()
+
   const page: PDFPageProxy = await doc.getPage(pageNum)
   const viewport = page.getViewport({ scale })
 
@@ -39,12 +51,17 @@ export async function renderPage(
 
   console.log('[pdfRenderer] Rendering page', pageNum, 'at', viewport.width, 'x', viewport.height)
 
-  await page.render({
+  currentRenderTask = page.render({
     canvasContext: ctx,
     viewport,
-  }).promise
+  })
 
-  console.log('[pdfRenderer] Page rendered successfully')
+  try {
+    await currentRenderTask.promise
+    console.log('[pdfRenderer] Page rendered successfully')
+  } finally {
+    currentRenderTask = null
+  }
 }
 
 export async function getPageViewport(
@@ -54,6 +71,22 @@ export async function getPageViewport(
 ) {
   const page = await doc.getPage(pageNum)
   return page.getViewport({ scale })
+}
+
+/** Get unscaled page dimensions (at scale 1.0). Used for fit-to-screen calculation. */
+export async function getPageDimensions(
+  doc: PDFDocumentProxy,
+  pageNum: number
+): Promise<{ width: number; height: number }> {
+  const page = await doc.getPage(pageNum)
+  const vp = page.getViewport({ scale: 1.0 })
+  return { width: vp.width, height: vp.height }
+}
+
+/** Get the current PDF document WITHOUT wrapping it in Vue reactivity.
+ *  pdfjs-dist v4 uses WeakMap-based private fields that break when `this` is a Proxy. */
+export function getCurrentDoc(): PDFDocumentProxy | null {
+  return currentDoc
 }
 
 export function destroyDocument(): void {

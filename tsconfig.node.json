@@ -4,9 +4,8 @@
   "compilerOptions": {
     "composite": true,
     "types": ["node"],
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     }
   }
 }

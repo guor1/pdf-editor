@@ -71,7 +71,7 @@ function handleImageReplace() {
         />
       </div>
       <div>
-        <label class="text-slate-400 text-[10px] uppercase tracking-wide">颜色</label>
+        <label class="text-slate-400 text-[10px] uppercase tracking-wide">文字颜色</label>
         <div class="flex gap-2 items-center mt-0.5">
           <input
             type="color"
@@ -80,6 +80,24 @@ function handleImageReplace() {
             class="w-7 h-7 rounded border-0 cursor-pointer"
           />
           <span class="text-[11px] text-slate-500">{{ textElement.color.toUpperCase() }}</span>
+        </div>
+      </div>
+      <div>
+        <label class="text-slate-400 text-[10px] uppercase tracking-wide">背景色</label>
+        <div class="flex gap-2 items-center mt-0.5">
+          <input
+            type="color"
+            :value="textElement.backgroundColor === 'transparent' ? '#ffffff' : textElement.backgroundColor"
+            @input="updateSelected({ backgroundColor: ($event.target as HTMLInputElement).value })"
+            class="w-7 h-7 rounded border-0 cursor-pointer"
+          />
+          <button
+            @click="updateSelected({ backgroundColor: 'transparent' })"
+            :class="textElement.backgroundColor === 'transparent' ? 'text-blue-500' : 'text-slate-400'"
+            class="text-[11px] hover:text-blue-500 transition-colors"
+          >
+            透明
+          </button>
         </div>
       </div>
       <div>

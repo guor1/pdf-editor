@@ -1,5 +1,4 @@
 import type { PDFDocument } from 'pdf-lib'
-import type { PDFDocumentProxy } from 'pdfjs-dist'
 
 // ---- Tool types ----
 
@@ -16,6 +15,7 @@ export interface TextElement {
   text: string
   fontSize: number
   color: string
+  backgroundColor: string
   bold: boolean
   rotation: number
   width: number
@@ -50,7 +50,9 @@ export type PlacedElement = TextElement | ImageElement | WatermarkElement
 
 export interface PdfStoreState {
   pdfDoc: PDFDocument | null
-  pdfJsDoc: PDFDocumentProxy | null
+  /** Incremented each time a new pdfjs-dist document is loaded.
+   *  The actual PDFDocumentProxy is stored outside Vue reactivity (WeakMap compat). */
+  pdfJsVersion: number
   pdfBuffer: ArrayBuffer | null
   pageCount: number
   currentPage: number
@@ -65,10 +67,13 @@ export interface EditorStoreState {
   activeTool: EditorTool
   elements: PlacedElement[]
   selectedElementId: string | null
+  editingTextId: string | null
   zoom: number
 }
 
 // ---- Canvas Store ----
+
+export type DisplayMode = 'fit' | 'original'
 
 export interface CanvasStoreState {
   canvasWidth: number
@@ -76,6 +81,7 @@ export interface CanvasStoreState {
   isRendering: boolean
   renderError: string | null
   scale: number
+  displayMode: DisplayMode
 }
 
 // ---- File Store ----

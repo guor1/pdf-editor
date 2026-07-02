@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { toRaw } from 'vue'
 import { useEditorStore } from '@/composables/useEditorStore'
 import { usePdfStore } from '@/composables/usePdfStore'
-import { rotatePage, removePage, saveDoc } from '@/engines/pdfEditor'
+import { loadDoc, rotatePage, removePage, saveDoc } from '@/engines/pdfEditor'
 import { loadDocument } from '@/engines/pdfRenderer'
+import type { PDFDocument } from 'pdf-lib'
 import type { EditorTool, PageRotation } from '@/types'
 
 const editorStore = useEditorStore()
@@ -19,30 +21,40 @@ function selectTool(tool: EditorTool) {
   editorStore.setActiveTool(tool)
 }
 
+/** Save the doc, reload both libraries from clean bytes, and update all store state. */
+async function refreshRender(doc: PDFDocument) {
+  const bytes = await saveDoc(doc)
+  // Safe buffer extraction via Blob — avoids byteOffset issues
+  const blob = new Blob([bytes], { type: 'application/pdf' })
+  const buffer = await blob.arrayBuffer()
+
+  // Reload pdf-lib from saved bytes (clean copy, no proxies)
+  const pdfDoc = await loadDoc(buffer)
+  pdfStore.setPdfDoc(pdfDoc)
+  pdfStore.setPdfBuffer(buffer)
+  pdfStore.markDirty()
+
+  // Reload pdfjs-dist for canvas re-render
+  const jsDoc = await loadDocument(buffer)
+  pdfStore.setPdfJsDoc(jsDoc)
+
+  // Keep current page within valid bounds
+  pdfStore.setCurrentPage(Math.min(pdfStore.state.currentPage, pdfDoc.getPageCount()))
+}
+
 async function handleRotate() {
-  const doc = pdfStore.state.pdfDoc
+  // toRaw() — avoid Vue proxy interference with pdf-lib internal object graph
+  const doc = toRaw(pdfStore.state.pdfDoc) as PDFDocument | null
   if (!doc) return
   rotatePage(doc, pdfStore.state.currentPage - 1, 90 as PageRotation)
-  await refreshRender()
+  await refreshRender(doc)
 }
 
 async function handleDeletePage() {
-  const doc = pdfStore.state.pdfDoc
-  if (!doc || pdfStore.state.pageCount <= 1) return
+  const doc = toRaw(pdfStore.state.pdfDoc) as PDFDocument | null
+  if (!doc || doc.getPageCount() <= 1) return
   removePage(doc, pdfStore.state.currentPage - 1)
-  await refreshRender()
-}
-
-async function refreshRender() {
-  const doc = pdfStore.state.pdfDoc
-  if (!doc) return
-  const bytes = await saveDoc(doc)
-  const buffer = bytes.buffer.slice(0) as ArrayBuffer
-  pdfStore.setPdfBuffer(buffer)
-  pdfStore.markDirty()
-  const jsDoc = await loadDocument(buffer)
-  pdfStore.setPdfJsDoc(jsDoc)
-  pdfStore.setCurrentPage(Math.min(pdfStore.state.currentPage, doc.getPageCount()))
+  await refreshRender(doc)
 }
 </script>
 

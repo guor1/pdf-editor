@@ -5,6 +5,7 @@ const state = reactive<EditorStoreState>({
   activeTool: 'cursor',
   elements: [],
   selectedElementId: null,
+  editingTextId: null,
   zoom: 100,
 })
 
@@ -46,6 +47,10 @@ export function useEditorStore() {
     state.selectedElementId = id
   }
 
+  function setEditingTextId(id: string | null) {
+    state.editingTextId = id
+  }
+
   function getElementById(id: string): PlacedElement | undefined {
     return state.elements.find((e) => e.id === id)
   }
@@ -78,6 +83,7 @@ export function useEditorStore() {
     state.activeTool = 'cursor'
     state.elements = []
     state.selectedElementId = null
+    state.editingTextId = null
     state.zoom = 100
   }
 
@@ -88,6 +94,7 @@ export function useEditorStore() {
     updateElement,
     removeElement,
     selectElement,
+    setEditingTextId,
     getElementById,
     getSelectedElement,
     getElementsForPage,

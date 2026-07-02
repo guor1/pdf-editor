@@ -1,11 +1,10 @@
 import { reactive, readonly } from 'vue'
 import type { PdfStoreState } from '@/types'
 import type { PDFDocument } from 'pdf-lib'
-import type { PDFDocumentProxy } from 'pdfjs-dist'
 
 const state = reactive<PdfStoreState>({
   pdfDoc: null,
-  pdfJsDoc: null,
+  pdfJsVersion: 0,
   pdfBuffer: null,
   pageCount: 0,
   currentPage: 1,
@@ -22,8 +21,11 @@ export function usePdfStore() {
     state.currentPage = 1
   }
 
-  function setPdfJsDoc(doc: PDFDocumentProxy) {
-    state.pdfJsDoc = doc
+  function setPdfJsDoc(_doc: unknown) {
+    // The actual PDFDocumentProxy must stay OUTSIDE Vue reactivity because
+    // pdfjs-dist v4 uses WeakMap-based private fields that break when `this`
+    // points to a Vue Proxy instead of the original object.
+    state.pdfJsVersion++
   }
 
   function setPdfBuffer(buffer: ArrayBuffer) {
@@ -58,7 +60,7 @@ export function usePdfStore() {
 
   function reset() {
     state.pdfDoc = null
-    state.pdfJsDoc = null
+    state.pdfJsVersion = 0
     state.pdfBuffer = null
     state.pageCount = 0
     state.currentPage = 1

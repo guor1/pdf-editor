@@ -1,5 +1,5 @@
 import { reactive, readonly } from 'vue'
-import type { CanvasStoreState } from '@/types'
+import type { CanvasStoreState, DisplayMode } from '@/types'
 
 const state = reactive<CanvasStoreState>({
   canvasWidth: 0,
@@ -7,6 +7,7 @@ const state = reactive<CanvasStoreState>({
   isRendering: false,
   renderError: null,
   scale: 1.5,
+  displayMode: 'original',
 })
 
 export function useCanvasStore() {
@@ -29,12 +30,17 @@ export function useCanvasStore() {
     state.scale = scale
   }
 
+  function setDisplayMode(mode: DisplayMode) {
+    state.displayMode = mode
+  }
+
   function reset() {
     state.canvasWidth = 0
     state.canvasHeight = 0
     state.isRendering = false
     state.renderError = null
     state.scale = 1.5
+    state.displayMode = 'fit'
   }
 
   return {
@@ -43,6 +49,7 @@ export function useCanvasStore() {
     setRendering,
     setRenderError,
     setScale,
+    setDisplayMode,
     reset,
   }
 }

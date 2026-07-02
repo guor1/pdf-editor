@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { usePdfStore } from '@/composables/usePdfStore'
 import { useFileStore } from '@/composables/useFileStore'
+import { useCanvasStore } from '@/composables/useCanvasStore'
 
 const emit = defineEmits<{
   (e: 'open-merge'): void
@@ -11,6 +12,7 @@ const emit = defineEmits<{
 
 const pdfStore = usePdfStore()
 const fileStore = useFileStore()
+const canvasStore = useCanvasStore()
 const fileInput = ref<HTMLInputElement | null>(null)
 
 function handleOpen() {
@@ -87,7 +89,36 @@ function handleDragOver(e: DragEvent) {
       🔒 密码
     </button>
 
-    <span class="ml-auto text-xs opacity-70">
+    <!-- Display mode toggle -->
+    <div
+      v-if="pdfStore.state.isLoaded"
+      class="flex items-center gap-0.5 ml-auto mr-3 bg-white/10 rounded-md p-0.5 text-xs"
+    >
+      <button
+        @click="canvasStore.setDisplayMode('fit')"
+        :class="[
+          'px-2 py-1 rounded transition-colors',
+          canvasStore.state.displayMode === 'fit'
+            ? 'bg-white text-slate-800'
+            : 'text-white/70 hover:text-white'
+        ]"
+      >
+        📐 自适应
+      </button>
+      <button
+        @click="canvasStore.setDisplayMode('original')"
+        :class="[
+          'px-2 py-1 rounded transition-colors',
+          canvasStore.state.displayMode === 'original'
+            ? 'bg-white text-slate-800'
+            : 'text-white/70 hover:text-white'
+        ]"
+      >
+        📄 原尺寸
+      </button>
+    </div>
+
+    <span class="text-xs opacity-70">
       {{ pdfStore.state.isLoaded ? `${pdfStore.state.fileName} — ${pdfStore.state.pageCount} 页` : '未打开文件' }}
     </span>
 
